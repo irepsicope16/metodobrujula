@@ -13,7 +13,7 @@ import {
   startOfWeek,
 } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Circle } from 'lucide-react'
+import { CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Circle, Trash2 } from 'lucide-react'
 import { FadeIn, PageHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -26,7 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useConsultants, useCreate, useEvents, useSessions, useUpdate } from '@/hooks/queries'
+import { useConsultants, useCreate, useEvents, useRemove, useSessions, useUpdate } from '@/hooks/queries'
 import { cn, fechaHora, nombreCompleto } from '@/lib/utils'
 import type { CalendarEvent, Consultant } from '@/types'
 
@@ -48,6 +48,17 @@ export default function AgendaPage() {
   const { data: consultants = [] } = useConsultants()
   const createEvent = useCreate<CalendarEvent>('events')
   const updateEvent = useUpdate<CalendarEvent>('events')
+  const removeEvent = useRemove('events')
+  const removeSession = useRemove('sessions')
+
+  const handleDelete = (e: CalendarEvent) => {
+    if (!window.confirm(`¿Eliminar "${e.titulo}" de la agenda?`)) return
+    if (e.id.startsWith('virtual-')) {
+      if (e.sessionId) removeSession.mutate(e.sessionId)
+    } else {
+      removeEvent.mutate(e.id)
+    }
+  }
 
   // Sesiones que no tienen evento propio también aparecen en la agenda.
   const allItems = useMemo(() => {
@@ -182,15 +193,24 @@ export default function AgendaPage() {
                     {e.tipo}
                   </Badge>
                   <span className="text-[11.5px] text-faint">{fechaHora(e.fecha)}</span>
-                  {e.tipo !== 'sesion' && !e.id.startsWith('virtual-') && (
+                  <div className="ml-auto flex items-center gap-2">
+                    {e.tipo !== 'sesion' && !e.id.startsWith('virtual-') && (
+                      <button
+                        className="cursor-pointer text-faint transition-colors hover:text-primary"
+                        onClick={() => updateEvent.mutate({ id: e.id, patch: { completado: !e.completado } })}
+                        aria-label="Completar"
+                      >
+                        {e.completado ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <Circle className="h-4 w-4" />}
+                      </button>
+                    )}
                     <button
-                      className="ml-auto cursor-pointer text-faint transition-colors hover:text-primary"
-                      onClick={() => updateEvent.mutate({ id: e.id, patch: { completado: !e.completado } })}
-                      aria-label="Completar"
+                      className="cursor-pointer text-faint transition-colors hover:text-danger"
+                      onClick={() => handleDelete(e)}
+                      aria-label="Eliminar"
                     >
-                      {e.completado ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <Circle className="h-4 w-4" />}
+                      <Trash2 className="h-4 w-4" />
                     </button>
-                  )}
+                  </div>
                 </div>
                 <p className={cn('mt-1.5 text-[13px] font-medium', e.completado && 'line-through opacity-60')}>
                   {e.titulo}
