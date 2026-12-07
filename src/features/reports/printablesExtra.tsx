@@ -50,6 +50,30 @@ function OpcionTildable({ texto, seleccionada, onToggle }: { texto: string; sele
   )
 }
 
+function CampoEditable({
+  value,
+  onChange,
+  width = 230,
+  placeholder,
+}: {
+  value: string
+  onChange: (v: string) => void
+  width?: number
+  placeholder?: string
+}) {
+  return (
+    <input
+      type="text"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      autoComplete="off"
+      style={{ width }}
+      className="border-0 border-b border-neutral-400 bg-transparent px-1 text-[12px] text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-[#14a098]"
+    />
+  )
+}
+
 function GrupoOpciones({
   label,
   opciones,
@@ -587,6 +611,8 @@ function EncuadreProceso() {
   const [modalidad, setModalidad] = useState<string | null>(null)
   const [formato, setFormato] = useState<string | null>(null)
   const [duracion, setDuracion] = useState<string | null>(null)
+  const [diaHorario, setDiaHorario] = useState('')
+  const [contacto, setContacto] = useState('')
 
   return (
     <>
@@ -615,7 +641,10 @@ function EncuadreProceso() {
       <Check texto="Devolución final verbal y escrita al cierre del proceso." />
       <Titulo>Datos del encuadre</Titulo>
       <p className="mt-2 text-[9.5px] italic text-neutral-400">Tildá las opciones de este proceso (se marcan en la hoja al imprimir).</p>
-      <p className="mt-2 text-[12px] text-neutral-600">Día y horario: ______________________</p>
+      <p className="mt-2 flex flex-wrap items-center gap-1 text-[12px] text-neutral-600">
+        Día y horario:
+        <CampoEditable value={diaHorario} onChange={setDiaHorario} placeholder="Ej.: Martes 17 h" />
+      </p>
       <GrupoOpciones label="Cantidad de encuentros" opciones={['6', '7', '8', '9', '10']} valor={encuentros} onChange={setEncuentros} />
       <GrupoOpciones label="Modalidad" opciones={['Individual', 'Grupal']} valor={modalidad} onChange={setModalidad} />
       <GrupoOpciones label="Formato" opciones={['Presencial', 'Virtual', 'Mixta']} valor={formato} onChange={setFormato} />
@@ -625,7 +654,10 @@ function EncuadreProceso() {
         valor={duracion}
         onChange={setDuracion}
       />
-      <p className="mt-3 text-[12px] text-neutral-600">Contacto profesional: ______________________________________</p>
+      <p className="mt-3 flex flex-wrap items-center gap-1 text-[12px] text-neutral-600">
+        Contacto profesional:
+        <CampoEditable value={contacto} onChange={setContacto} width={320} placeholder="Teléfono, email o Instagram" />
+      </p>
     </>
   )
 }
