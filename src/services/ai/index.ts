@@ -39,17 +39,13 @@ export interface AIProvider {
 const AI_SETTINGS_KEY = 'mb:ai-settings'
 
 export function getAISettings(): AISettings {
+  // Limpia cualquier clave de API que hubiera quedado guardada en versiones anteriores.
   try {
-    const raw = localStorage.getItem(AI_SETTINGS_KEY)
-    if (raw) return JSON.parse(raw)
+    localStorage.removeItem(AI_SETTINGS_KEY)
   } catch {
     /* noop */
   }
-  return { proveedor: 'local', modelo: 'gpt-4o-mini' }
-}
-
-export function saveAISettings(s: AISettings) {
-  localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(s))
+  return { proveedor: 'local', modelo: 'local' }
 }
 
 // ---------- Asistente local ----------
@@ -172,57 +168,7 @@ class LocalAssistantProvider implements AIProvider {
   }
 }
 
-// ---------- OpenAI ----------
-
-class OpenAIProvider implements AIProvider {
-  readonly id = 'openai' as const
-  constructor(private settings: AISettings) {}
-
-  async run(task: AITask, input: EngineInput): Promise<AIDraft> {
-    const contexto = contextoTextual(input)
-    const prompts: Record<AITask, string> = {
-      resumen_sesion: 'Resumí las sesiones registradas en un texto clínico breve y claro.',
-      proponer_preguntas: 'Proponé 6 preguntas potentes para la próxima sesión de orientación vocacional.',
-      integrar_resultados: 'Integrá toda la evidencia en una síntesis narrativa del proceso.',
-      analizar_respuestas: 'Analizá las respuestas del consultante: temas recurrentes, contradicciones, emergentes.',
-      proponer_hipotesis: 'Proponé 3 hipótesis clínicas prudentes a validar en sesión.',
-    }
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.settings.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.settings.modelo || 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content:
-              'Sos asistente de una Lic. en Psicopedagogía especializada en orientación vocacional (Método Brújula). Respondés en español rioplatense, tono profesional y cálido. Nunca reducís a la persona a un puntaje ni reemplazás el criterio clínico: todo lo que produzcas es un borrador para revisión profesional.',
-          },
-          { role: 'user', content: `${prompts[task]}\n\nContexto del proceso:\n${contexto}` },
-        ],
-        temperature: 0.4,
-      }),
-    })
-    if (!res.ok) {
-      const body = await res.text()
-      throw new Error(`OpenAI respondió ${res.status}: ${body.slice(0, 200)}`)
-    }
-    const data = await res.json()
-    const contenido: string = data.choices?.[0]?.message?.content ?? '(respuesta vacía)'
-    return {
-      titulo: AI_TASK_LABELS[task].titulo,
-      contenido,
-      proveedor: 'openai',
-      generadoEl: new Date().toISOString(),
-    }
-  }
-}
-
+// El asistente siempre es local: no se envía ningún dato a servicios externos.
 export function getAIProvider(): AIProvider {
-  const settings = getAISettings()
-  if (settings.proveedor === 'openai' && settings.apiKey) return new OpenAIProvider(settings)
   return new LocalAssistantProvider()
 }

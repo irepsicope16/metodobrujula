@@ -78,20 +78,17 @@ export default function PrivacyPolicyPage() {
           </p>
         </Section>
 
-        <Section titulo="Asistente de IA (opcional)">
+        <Section titulo="Asistente de redacción">
           <p>
-            Por defecto, el Asistente IA de la plataforma funciona de forma local, sin enviar datos a ningún
-            servicio externo. Si una profesional decide activar el proveedor OpenAI de forma voluntaria (cargando su
-            propia clave de API en Ajustes), un resumen del proceso del consultante en cuestión (notas de sesión,
-            respuestas a actividades) se envía a los servidores de OpenAI para generar el borrador solicitado. Esa
-            decisión depende enteramente de cada profesional, no es el comportamiento por defecto de la plataforma.
+            El asistente de la plataforma funciona de forma local: redacta borradores con plantillas y los datos
+            del propio proceso, sin enviar información a ningún servicio externo de inteligencia artificial.
+            Todo lo que produce es un borrador que la profesional revisa y edita.
           </p>
         </Section>
 
         <Section titulo="Dictado por voz">
           <p>
-            La función de dictado usa el reconocimiento de voz propio del navegador. El audio lo procesa el
-            navegador o sistema operativo de quien lo usa, no un servidor de Método Brújula.
+            La función de dictado usa el reconocimiento de voz propio del navegador y es opcional. Método Brújula no recibe ni guarda el audio, pero algunos navegadores (por ejemplo, Chrome) pueden enviarlo a los servidores de su proveedor para transcribirlo. Si preferís que no salga de tu dispositivo, escribí a mano en lugar de dictar.
           </p>
         </Section>
 

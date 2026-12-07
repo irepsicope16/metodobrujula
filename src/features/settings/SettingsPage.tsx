@@ -33,7 +33,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useUIStore, type Theme } from '@/stores/uiStore'
-import { getAISettings, saveAISettings } from '@/services/ai'
 import { resetDemoData } from '@/data/seed'
 import { useQueryClient } from '@tanstack/react-query'
 import { cn, MONEDA_LABEL } from '@/lib/utils'
@@ -49,7 +48,6 @@ export default function SettingsPage() {
   const updateProfile = useAuthStore((s) => s.updateProfile)
   const showCloudPanel = isOwner(user)
 
-  const [ai, setAi] = useState(getAISettings())
   const [saved, setSaved] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
@@ -327,64 +325,20 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        {/* IA */}
+        {/* Asistente: siempre local */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-accent-strong" /> Asistente IA
+              <Sparkles className="h-4 w-4 text-accent-strong" /> Asistente
             </CardTitle>
             <CardDescription>
-              Sin clave funciona el asistente local (plantillas + datos reales). Con una clave de OpenAI, los
-              borradores los redacta el modelo elegido. La clave se guarda solo en este dispositivo.
+              El asistente redacta borradores con plantillas y los datos reales del proceso, directamente en tu
+              dispositivo. No se envía información a ningún servicio externo de inteligencia artificial.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <Label>Proveedor</Label>
-              <NativeSelect
-                value={ai.proveedor}
-                onChange={(e) => setAi({ ...ai, proveedor: e.target.value as 'local' | 'openai' })}
-              >
-                <option value="local">Asistente local (sin conexión)</option>
-                <option value="openai">OpenAI</option>
-              </NativeSelect>
-            </div>
-            {ai.proveedor === 'openai' && (
-              <>
-                <div>
-                  <Label>API Key</Label>
-                  <PasswordInput
-                    value={ai.apiKey ?? ''}
-                    onChange={(e) => setAi({ ...ai, apiKey: e.target.value })}
-                    placeholder="sk-…"
-                  />
-                </div>
-                <div>
-                  <Label>Modelo</Label>
-                  <NativeSelect value={ai.modelo} onChange={(e) => setAi({ ...ai, modelo: e.target.value })}>
-                    <option value="gpt-4o-mini">gpt-4o-mini (recomendado)</option>
-                    <option value="gpt-4o">gpt-4o</option>
-                    <option value="gpt-4.1-mini">gpt-4.1-mini</option>
-                  </NativeSelect>
-                </div>
-              </>
-            )}
-            <div className="flex items-center gap-3">
-              <Button
-                size="sm"
-                onClick={() => {
-                  saveAISettings(ai)
-                  setSaved(true)
-                  setTimeout(() => setSaved(false), 1500)
-                }}
-              >
-                Guardar configuración
-              </Button>
-              {saved && <Badge variant="aqua">Guardado ✓</Badge>}
-            </div>
+          <CardContent>
             <p className="text-[11.5px] leading-relaxed text-faint">
-              La IA de Método Brújula produce solo borradores: la lectura clínica y la palabra final son siempre de
-              la profesional.
+              Produce solo borradores: la lectura clínica y la palabra final son siempre de la profesional.
             </p>
           </CardContent>
         </Card>

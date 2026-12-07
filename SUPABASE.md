@@ -87,7 +87,7 @@ Desde ahora:
 - Vos ingresás con **tu email y tu contraseña** desde cualquier dispositivo.
 - Cualquier otra profesional puede registrarse sola desde `/registro` y usar la plataforma
   con sus propios consultantes — no ve los tuyos, ni vos los de ella.
-- Al crear un consultante con email, su cuenta se crea sola (contraseña inicial `brujula`)
+- Al crear un consultante con email, su cuenta se crea sola con una contraseña aleatoria de 10 caracteres, que se muestra una sola vez al crear la ficha
   y lo que responda se sincroniza automáticamente con el panel de SU profesional.
 - Si algún día querés volver al modo local: Ajustes → Nube → *Volver al modo local*.
 

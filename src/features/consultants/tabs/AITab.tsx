@@ -78,9 +78,7 @@ export function AITab({ consultant }: { consultant: Consultant }) {
           </p>
           <p className="mt-2 text-[11.5px] text-faint">
             Proveedor actual:{' '}
-            <Badge variant={settings.proveedor === 'openai' && settings.apiKey ? 'lavanda' : 'gris'}>
-              {settings.proveedor === 'openai' && settings.apiKey ? `OpenAI · ${settings.modelo}` : 'Asistente local'}
-            </Badge>
+            <Badge variant="gris">Asistente local</Badge>
             {' · '}
             <Link to="/pro/ajustes" className="text-primary underline">
               configurar
