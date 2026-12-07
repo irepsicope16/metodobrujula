@@ -3,6 +3,7 @@
 // PrintableMaterialPage (PRINTABLES). Todo abre y se imprime: nada
 // de materiales "fantasma".
 
+import { useState } from 'react'
 import { useAuthStore } from '@/stores/authStore'
 
 function Caja({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,40 @@ function Check({ texto }: { texto: string }) {
       <span className="mt-0.5 inline-block h-[13px] w-[13px] shrink-0 rounded-[3px] border-2 border-[#14a098]" />
       <span className="text-[12px] leading-snug">{texto}</span>
     </div>
+  )
+}
+
+// Opción clickeable para que la profesional defina el encuadre antes de imprimir
+// (queda marcada con ✓ en la hoja impresa; no se guarda, es por consultante/proceso).
+function OpcionTildable({ texto, seleccionada, onToggle }: { texto: string; seleccionada: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" onClick={onToggle} className="inline-flex cursor-pointer items-center gap-1.5 text-[12px] leading-snug">
+      <span className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-[3px] border-2 border-[#14a098] text-[10px] font-bold leading-none text-[#14a098]">
+        {seleccionada ? '✓' : ''}
+      </span>
+      {texto}
+    </button>
+  )
+}
+
+function GrupoOpciones({
+  label,
+  opciones,
+  valor,
+  onChange,
+}: {
+  label: string
+  opciones: string[]
+  valor: string | null
+  onChange: (v: string) => void
+}) {
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-neutral-600">
+      <span className="font-medium text-neutral-700">{label}:</span>
+      {opciones.map((o) => (
+        <OpcionTildable key={o} texto={o} seleccionada={valor === o} onToggle={() => onChange(o)} />
+      ))}
+    </p>
   )
 }
 
@@ -548,6 +583,11 @@ function CalendarioInscripciones() {
 
 // ---------- 16 · Encuadre del proceso ----------
 function EncuadreProceso() {
+  const [encuentros, setEncuentros] = useState<string | null>(null)
+  const [modalidad, setModalidad] = useState<string | null>(null)
+  const [formato, setFormato] = useState<string | null>(null)
+  const [duracion, setDuracion] = useState<string | null>(null)
+
   return (
     <>
       <Caja>
@@ -574,8 +614,17 @@ function EncuadreProceso() {
       <Check texto="Confidencialidad profesional: lo trabajado se comparte solo según lo acordado." />
       <Check texto="Devolución final verbal y escrita al cierre del proceso." />
       <Titulo>Datos del encuadre</Titulo>
-      <p className="mt-2 text-[12px] text-neutral-600">Día y horario: ______________________ · Duración de cada encuentro: ________</p>
-      <p className="mt-3 text-[12px] text-neutral-600">Cantidad estimada de encuentros: ________ · Modalidad: ☐ Presencial ☐ Virtual ☐ Mixta</p>
+      <p className="mt-2 text-[9.5px] italic text-neutral-400">Tildá las opciones de este proceso (se marcan en la hoja al imprimir).</p>
+      <p className="mt-2 text-[12px] text-neutral-600">Día y horario: ______________________</p>
+      <GrupoOpciones label="Cantidad de encuentros" opciones={['6', '7', '8', '9', '10']} valor={encuentros} onChange={setEncuentros} />
+      <GrupoOpciones label="Modalidad" opciones={['Individual', 'Grupal']} valor={modalidad} onChange={setModalidad} />
+      <GrupoOpciones label="Formato" opciones={['Presencial', 'Virtual', 'Mixta']} valor={formato} onChange={setFormato} />
+      <GrupoOpciones
+        label="Duración de cada encuentro"
+        opciones={['45 minutos', '1 hora', 'Más de 1 hora']}
+        valor={duracion}
+        onChange={setDuracion}
+      />
       <p className="mt-3 text-[12px] text-neutral-600">Contacto profesional: ______________________________________</p>
     </>
   )
