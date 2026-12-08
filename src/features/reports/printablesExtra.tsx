@@ -74,6 +74,17 @@ function CampoEditable({
   )
 }
 
+function FilaEncuadreTaller({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-1 flex border border-neutral-300 first:mt-0">
+      <div className="flex w-[42%] shrink-0 items-center border-r border-neutral-300 bg-[#f6f6f4] px-2 py-1.5 text-[11.5px] font-semibold text-neutral-600">
+        {label}
+      </div>
+      <div className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1 px-2 py-1.5">{children}</div>
+    </div>
+  )
+}
+
 function GrupoOpciones({
   label,
   opciones,
@@ -1009,6 +1020,12 @@ function EncuadreTallerOVO() {
     .filter(Boolean)
     .join(' — ')
 
+  const [modalidad, setModalidad] = useState<string | null>(null)
+  const [formato, setFormato] = useState<string | null>(null)
+  const [duracion, setDuracion] = useState<string | null>(null)
+  const [encuentros, setEncuentros] = useState<string | null>(null)
+  const [horario, setHorario] = useState('')
+
   const areas: [string, string, string][] = [
     ['#0e7f79', 'Conocerte', 'Tu historia y tu identidad: de dónde venís y quién sos hoy, más allá de las etiquetas.'],
     ['#8b87d4', 'Valorarte', 'Tus valores, tus deseos y los mandatos familiares o sociales que traés puestos.'],
@@ -1026,22 +1043,30 @@ function EncuadreTallerOVO() {
       </Caja>
 
       <Titulo>Cómo funciona</Titulo>
-      <table className="mt-1 w-full border-collapse text-[11.5px]">
-        <tbody>
-          {[
-            ['Modalidad', 'Presencial y/o virtual'],
-            ['Formato', 'Individual o grupal'],
-            ['Duración de cada encuentro', '45 minutos a 1 hora'],
-            ['Cantidad de encuentros', 'De 6 a 8, según cada consultante'],
-            ['Frecuencia', 'A coordinar juntos/as'],
-          ].map(([k, v]) => (
-            <tr key={k}>
-              <td className="w-[45%] border border-neutral-300 bg-[#f6f6f4] px-2 py-1.5 font-semibold text-neutral-600">{k}</td>
-              <td className="border border-neutral-300 px-2 py-1.5 text-neutral-700">{v}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <p className="mb-2 text-[9.5px] italic text-neutral-400">Tildá las opciones para este consultante (se marcan en la hoja al imprimir).</p>
+      <FilaEncuadreTaller label="Modalidad">
+        {['Presencial', 'Virtual', 'Mixta'].map((o) => (
+          <OpcionTildable key={o} texto={o} seleccionada={modalidad === o} onToggle={() => setModalidad(o)} />
+        ))}
+      </FilaEncuadreTaller>
+      <FilaEncuadreTaller label="Formato">
+        {['Individual', 'Grupal'].map((o) => (
+          <OpcionTildable key={o} texto={o} seleccionada={formato === o} onToggle={() => setFormato(o)} />
+        ))}
+      </FilaEncuadreTaller>
+      <FilaEncuadreTaller label="Duración de cada encuentro">
+        {['45 minutos', '1 hora', 'Más de 1 hora'].map((o) => (
+          <OpcionTildable key={o} texto={o} seleccionada={duracion === o} onToggle={() => setDuracion(o)} />
+        ))}
+      </FilaEncuadreTaller>
+      <FilaEncuadreTaller label="Cantidad de encuentros">
+        {['6', '7', '8', '9', '10'].map((o) => (
+          <OpcionTildable key={o} texto={o} seleccionada={encuentros === o} onToggle={() => setEncuentros(o)} />
+        ))}
+      </FilaEncuadreTaller>
+      <FilaEncuadreTaller label="Día y horario">
+        <CampoEditable value={horario} onChange={setHorario} width={220} placeholder="A coordinar / Ej.: Jueves 18 h" />
+      </FilaEncuadreTaller>
 
       <Titulo>Las 5 grandes áreas del recorrido</Titulo>
       <div className="mt-1 space-y-2">
