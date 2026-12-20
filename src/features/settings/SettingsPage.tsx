@@ -503,9 +503,19 @@ export default function SettingsPage() {
               <Database className="h-4 w-4 text-primary" /> Datos
             </CardTitle>
             <CardDescription>
-              Esta versión guarda todo localmente en el navegador. La arquitectura ya está preparada para migrar a
-              la nube (Supabase) sin cambios en la interfaz: cuentas reales, respaldo automático y acceso desde
-              cualquier dispositivo.
+              {cloudActive ? (
+                <>
+                  Tus datos están en la nube (Supabase): se respaldan solos y los ves desde cualquier dispositivo.
+                  Aun así, te recomendamos descargar una copia de vez en cuando — por si algún día querés
+                  cambiarte de plataforma o guardar un respaldo propio.
+                </>
+              ) : (
+                <>
+                  Esta cuenta guarda todo localmente, solo en este navegador: si lo borrás, cambiás de celular o
+                  usás otro navegador, estos datos desaparecen. Descargá una copia de seguridad seguido, y
+                  guardala en un lugar seguro.
+                </>
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-2">

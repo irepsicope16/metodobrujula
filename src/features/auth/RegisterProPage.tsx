@@ -19,6 +19,7 @@ const schema = z
     email: z.string().email('Ingresá un email válido'),
     password: z.string().min(6, 'Mínimo 6 caracteres'),
     confirmar: z.string(),
+    codigoAcceso: z.string().min(1, 'Ingresá el código de acceso'),
     aceptaTerminos: z.boolean().refine((v) => v === true, {
       message: 'Tenés que aceptar esta condición para crear la cuenta',
     }),
@@ -46,6 +47,15 @@ export default function RegisterProPage() {
     setServerError(undefined)
     const { getSupabase } = await import('@/services/cloud/client')
     const sb = await getSupabase()
+    const { data: codigoVigente, error: codigoError } = await sb.rpc('mb_access_code')
+    if (codigoError) {
+      setServerError('No se pudo validar el código de acceso. Probá de nuevo en un momento.')
+      return
+    }
+    if (data.codigoAcceso.trim().toLowerCase() !== (codigoVigente ?? '').trim().toLowerCase()) {
+      setServerError('El código de acceso no es correcto. Pedíselo a Irene.')
+      return
+    }
     const { error } = await sb.auth.signUp({
       email: data.email.trim(),
       password: data.password,
@@ -147,6 +157,17 @@ export default function RegisterProPage() {
               disabled={!cloudActive}
             />
             <FieldError>{errors.confirmar?.message}</FieldError>
+          </div>
+          <div>
+            <Label htmlFor="codigoAcceso">Código de acceso</Label>
+            <Input
+              id="codigoAcceso"
+              placeholder="Te lo pasa Irene"
+              autoComplete="off"
+              {...register('codigoAcceso')}
+              disabled={!cloudActive}
+            />
+            <FieldError>{errors.codigoAcceso?.message}</FieldError>
           </div>
           <div>
             <label className="flex items-start gap-2 text-[12px] leading-relaxed text-muted-foreground">

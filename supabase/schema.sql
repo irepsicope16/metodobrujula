@@ -507,6 +507,48 @@ create policy files_general on public.files
   for select using ("consultantId" is null and auth.uid() is not null);
 
 -- ============================================================
+-- Código de acceso para /registro (ver RegisterProPage): evita que el
+-- link público de alta, si circula de más, deje autorregistrarse a
+-- cualquiera sin que la dueña se entere. No reemplaza el control de
+-- membresía (mb_membership_active, que ya corta el acceso real) — es
+-- solo un primer filtro en el formulario, pensado para ser simple y que
+-- la dueña lo cambie cuando quiere desde /pro/profesionales.
+-- ============================================================
+create table if not exists public.app_settings (
+  key text primary key,
+  value text not null,
+  "updatedAt" timestamptz not null default now()
+);
+alter table public.app_settings enable row level security;
+-- sin políticas propias: nadie lee ni escribe la tabla directo, todo pasa
+-- por las dos funciones de abajo (mismo patrón que mb_delete_professional).
+insert into public.app_settings (key, value)
+values ('registro_codigo_acceso', 'BRUJULA2027')
+on conflict (key) do nothing;
+
+create or replace function public.mb_access_code()
+returns text language sql stable security definer set search_path = public
+as $$ select value from public.app_settings where key = 'registro_codigo_acceso' $$;
+grant execute on function public.mb_access_code to anon, authenticated;
+
+create or replace function public.mb_set_access_code(p_code text)
+returns void language plpgsql security definer set search_path = public
+as $$
+begin
+  if not public.mb_is_owner() then
+    raise exception 'No autorizada para cambiar el código de acceso.';
+  end if;
+  if p_code is null or length(trim(p_code)) < 4 then
+    raise exception 'El código debe tener al menos 4 caracteres.';
+  end if;
+  insert into public.app_settings (key, value, "updatedAt")
+  values ('registro_codigo_acceso', trim(p_code), now())
+  on conflict (key) do update set value = excluded.value, "updatedAt" = now();
+end;
+$$;
+grant execute on function public.mb_set_access_code to authenticated;
+
+-- ============================================================
 -- Listo. Siguiente paso: en Authentication → Providers → Email,
 -- DESACTIVAR «Confirm email» (las cuentas de consultantes se
 -- crean desde la app sin paso de confirmación).

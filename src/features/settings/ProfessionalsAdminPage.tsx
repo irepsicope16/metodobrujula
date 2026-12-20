@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock, RefreshCcw, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react'
+import { CalendarClock, KeyRound, RefreshCcw, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react'
 import { FadeIn, PageHeader } from '@/components/shared'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import {
   Dialog,
   DialogContent,
@@ -14,6 +15,74 @@ import {
 } from '@/components/ui/dialog'
 import { toast } from '@/components/ui/toast'
 import { isCloudEnabled } from '@/services/cloud/config'
+
+// Código de acceso que se pide en /registro, antes de dejar crear la
+// cuenta: evita que el link público, si circula de más, deje
+// autorregistrarse a cualquiera sin que la dueña se entere. No reemplaza
+// el control de membresía de abajo (ese sí corta el acceso real).
+function CodigoAccesoCard() {
+  const [codigo, setCodigo] = useState<string | null>(null)
+  const [nuevo, setNuevo] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const cargar = async () => {
+    const { getSupabase } = await import('@/services/cloud/client')
+    const sb = await getSupabase()
+    const { data, error } = await sb.rpc('mb_access_code')
+    if (!error) setCodigo((data as string) ?? '')
+  }
+
+  useEffect(() => {
+    void cargar()
+  }, [])
+
+  const guardar = async () => {
+    if (nuevo.trim().length < 4) {
+      toast.error('El código debe tener al menos 4 caracteres')
+      return
+    }
+    setBusy(true)
+    try {
+      const { getSupabase } = await import('@/services/cloud/client')
+      const sb = await getSupabase()
+      const { error } = await sb.rpc('mb_set_access_code', { p_code: nuevo.trim() })
+      if (error) throw new Error(error.message)
+      setCodigo(nuevo.trim())
+      setNuevo('')
+      toast.success('Código de acceso actualizado')
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'No se pudo cambiar el código')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <KeyRound className="h-4 w-4 text-primary" /> Código de acceso para /registro
+        </CardTitle>
+        <CardDescription>
+          Quien se registre tiene que ingresar este código, o no puede crear la cuenta. Cambialo cuando quieras —
+          dejá de compartir el anterior y pasales el nuevo solo a quienes te pagaron.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center gap-2">
+        <Badge variant="aqua">Vigente: {codigo === null ? 'Cargando…' : codigo || '(sin definir)'}</Badge>
+        <Input
+          value={nuevo}
+          onChange={(e) => setNuevo(e.target.value)}
+          placeholder="Nuevo código"
+          className="w-auto"
+        />
+        <Button size="sm" onClick={guardar} disabled={busy || !nuevo.trim()}>
+          Guardar
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
 
 interface ProfesionalRow {
   id: string
@@ -134,6 +203,12 @@ export default function ProfessionalsAdminPage() {
   return (
     <FadeIn>
       <PageHeader title="Profesionales" subtitle="Cuentas registradas y vencimiento de su membresía anual." />
+
+      {isCloudEnabled() && (
+        <div className="mb-4">
+          <CodigoAccesoCard />
+        </div>
+      )}
 
       {!isCloudEnabled() ? (
         <Card>
